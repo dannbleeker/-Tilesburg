@@ -65,6 +65,52 @@ describe('save: an unsettled January budget survives the round trip', () => {
   });
 });
 
+describe('load: a save file is untrusted input', () => {
+  /** A save with every optional object present, so each nested field is exercised. */
+  function fullSave(): Record<string, unknown> {
+    const c = createScenarioCity(SCENARIOS[0]);
+    triggerMonster(c);
+    c.tornado = { x: 3, y: 4, ttl: 5, dir: 1.5, targetX: 0, targetY: 0 };
+    c.pendingBudget = assessBudget(c);
+    c.ordinances = { gambling: true };
+    expect(c.monster).not.toBeNull();
+    return JSON.parse(serializeCity(c)) as Record<string, unknown>;
+  }
+
+  it('round-trips every field when the types are right', () => {
+    const raw = fullSave();
+    expect(JSON.parse(serializeCity(deserializeCity(JSON.stringify(raw))))).toEqual(raw);
+  });
+
+  it('rejects a wrong type in any field, including nested ones', () => {
+    // A string in `funds` once reached the budget window as HTML and ran.
+    const evil = '<img src=x onerror=alert(1)>';
+    const raw = fullSave();
+    const paths: string[][] = [];
+    for (const [key, value] of Object.entries(raw)) {
+      paths.push([key]);
+      if (value && typeof value === 'object') for (const sub of Object.keys(value)) paths.push([key, sub]);
+    }
+    expect(paths.length).toBeGreaterThan(40);
+    for (const path of paths) {
+      if (path.join('.') === 'scenario.id') continue; // a string by design, only ever looked up
+      const bad = structuredClone(raw);
+      const parent = path.length === 2 ? (bad[path[0]] as Record<string, unknown>) : bad;
+      parent[path[path.length - 1]] = evil;
+      expect(() => deserializeCity(JSON.stringify(bad)), path.join('.')).toThrow();
+    }
+  });
+
+  it('starts the win streak at 0 for v1 scenario saves, which had no streak', () => {
+    const raw = fullSave();
+    const scenario = raw.scenario as Record<string, unknown>;
+    delete scenario.streak;
+    expect(deserializeCity(JSON.stringify({ ...raw, version: 1 })).scenario?.streak).toBe(0);
+    scenario.streak = null;
+    expect(deserializeCity(JSON.stringify(raw)).scenario?.streak).toBe(0);
+  });
+});
+
 describe('load: derived maps are rebuilt at the city\'s real funding', () => {
   it('reproduces the saved coverage instead of full-funding coverage', () => {
     applyTool(city, 'fire', 40, 40);

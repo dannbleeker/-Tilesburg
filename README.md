@@ -94,4 +94,4 @@ manual slots + JSON export/import (deterministic resume, RNG state included),
 an always-visible minimap with viewport box and click-to-jump, fully
 synthesized audio (tool SFX, disaster alarms, budget chime, population-scaled
 ambient hum, two procedural music loops, independent mute toggles), animated
-traffic on busy roads, and smoking coal stacks. 133-test Vitest suite.
+traffic on busy roads, and smoking coal stacks. 136-test Vitest suite.
