@@ -15,7 +15,8 @@ new art). `README.md` covers player-facing controls and hosting.
 - `main` is the only branch — the original development branch was deleted after the
   merge. History is roughly one commit per delivery phase, so `git log --oneline` is
   the build story.
-- 133 Vitest tests, all sim-level and Node-only (no DOM needed). CI runs them.
+- 133 Vitest tests, all sim-level and Node-only (no DOM needed). `.github/workflows/ci.yml`
+  runs them plus the build on every PR; `.github/dependabot.yml` opens weekly updates.
   `test/regressions.test.ts` pins previously-fixed bugs; if you touch save,
   coverage/funding, traffic tuning or scenario goals, read it first — those
   cases exist because each of them broke once.
