@@ -48,8 +48,17 @@ const TOOL_ICONS: Record<ToolId | 'pan', string> = {
 
 export type ToolSelection = ToolId | null; // null = pan
 
+/** Escape text for innerHTML. Imported save files can hold strings where numbers belong. */
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function row(label: string, value: string): string {
-  return `<div class="query-row"><span>${label}</span><span>${value}</span></div>`;
+  return `<div class="query-row"><span>${escapeHtml(label)}</span><span>${escapeHtml(value)}</span></div>`;
 }
 
 interface SpeedButton {
